@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>המנהרה של יאיר</title>
+<style>
+:root{--neon:#39ff9c;--pink:#ff3df2;--dim:#7a8a99;--bg:#000;--panel:rgba(8,10,16,.82)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#e8f6ff;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI","Rubik","Arial Hebrew",Arial,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.brand{font-size:13px;letter-spacing:.08em;color:var(--dim)}
+.brand b{display:block;font-size:17px;color:var(--neon);text-shadow:0 0 12px var(--neon);letter-spacing:.02em}
+.depth{text-align:left;direction:ltr}
+.depth .m{font-variant-numeric:tabular-nums;font-size:clamp(26px,7vw,42px);font-weight:800;color:#fff;text-shadow:0 0 18px var(--pink),0 0 2px #fff;line-height:1}
+.depth .s{font-size:11px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
+.layer{position:fixed;top:calc(78px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;color:var(--pink);opacity:.75;pointer-events:none;z-index:5;text-shadow:0 0 10px var(--pink)}
+#msg{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);width:min(88vw,520px);text-align:center;font-size:clamp(16px,4.4vw,21px);line-height:1.45;color:#fff;text-shadow:0 0 14px rgba(57,255,156,.6),0 0 30px #000;opacity:0;transition:opacity .9s,filter .9s;filter:blur(6px);pointer-events:none;z-index:6}
+#msg.on{opacity:1;filter:blur(0)}
+#toasts{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:7}
+.toast{background:var(--panel);border:1px solid rgba(57,255,156,.35);color:#dfffee;padding:8px 14px;border-radius:14px;font-size:14px;max-width:90vw;box-shadow:0 0 18px rgba(57,255,156,.2);animation:t 3.6s forwards}
+@keyframes t{0%{opacity:0;transform:translateY(10px)}10%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;align-items:center;z-index:8;background:linear-gradient(transparent,rgba(0,0,0,.85) 45%)}
+.drops{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--panel);border:1px solid rgba(255,61,242,.25)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ic{width:44px;height:44px;border-radius:12px;font-size:22px;display:grid;place-items:center;transition:transform .12s,background .2s}
+.ic:active{transform:scale(.86)}
+.ic:hover{background:rgba(255,255,255,.07)}
+.pill{height:52px;padding:0 16px;border-radius:16px;background:var(--panel);border:1px solid rgba(57,255,156,.4);color:var(--neon);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 0 14px rgba(57,255,156,.15)}
+.pill.snd{width:52px;padding:0;font-size:20px;color:#fff;border-color:rgba(255,255,255,.18)}
+.hint{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;color:var(--dim);opacity:.7;pointer-events:none;z-index:5}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(20,0,30,.6),#000 70%);padding:24px;transition:opacity .6s}
+.ov.hide{opacity:0;pointer-events:none}
+.card{width:min(92vw,420px);text-align:center}
+.card h1{font-size:clamp(34px,10vw,52px);color:var(--neon);text-shadow:0 0 22px var(--neon),0 0 60px rgba(57,255,156,.4);line-height:1.05;margin-bottom:6px;animation:flick 4s infinite}
+.card .en{font-size:12px;letter-spacing:.35em;color:var(--pink);margin-bottom:22px;direction:ltr}
+.card p{color:#b9c6d2;line-height:1.6;font-size:15px;margin-bottom:10px}
+.card .note{color:#fff;background:rgba(255,61,242,.1);border:1px dashed rgba(255,61,242,.5);border-radius:12px;padding:10px;margin:12px 0}
+.jump{margin-top:16px;height:58px;padding:0 34px;border-radius:30px;background:var(--neon);color:#001b0d;font-weight:900;font-size:18px;box-shadow:0 0 30px var(--neon)}
+.jump:active{transform:scale(.95)}
+.small{font-size:11px!important;color:var(--dim)!important;margin-top:14px}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.3}95%{opacity:1}97%{opacity:.5}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#07090e;border-top:1px solid rgba(57,255,156,.35);border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1);box-shadow:0 -10px 40px rgba(57,255,156,.15);max-width:560px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet h3{color:var(--neon);font-size:18px;margin-bottom:4px}
+.sheet .sub{color:var(--dim);font-size:13px;margin-bottom:14px;line-height:1.5}
+.sheet label{font-size:12px;color:var(--dim);display:block;margin:10px 0 6px}
+.sheet input{width:100%;background:#0e131c;border:1px solid #223;border-radius:12px;color:#fff;padding:12px;font:inherit;font-size:15px;user-select:text;-webkit-user-select:text;touch-action:auto}
+.link{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:12px!important;color:var(--neon)!important}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;height:50px;border-radius:14px;font-weight:800}
+.go{background:var(--neon);color:#001b0d}
+.x{background:#141a24;color:#cfd8e3}
+.gifts{font-size:22px;letter-spacing:4px;min-height:28px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+@media (max-width:380px){.ic{width:38px;height:40px;font-size:19px}.pill{padding:0 12px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.card h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div class="brand"><b>המנהרה של יאיר</b><span id="tid" dir="ltr" style="unicode-bidi:isolate">#----</span></div>
+  <div class="depth"><div class="m" id="depth">0 m</div><div class="s" id="speed">8 m/s · caught 0</div></div>
+</div>
+<div class="layer" id="layer">פתח המנהרה</div>
+<div id="msg"></div>
+<div id="toasts"></div>
+<div class="hint" id="hint">החזיקו כדי ליפול מהר יותר · גללו לבלום · הקישו על חפצים</div>
+
+<div class="bar">
+  <div class="drops" id="drops"></div>
+  <button class="pill" id="shareBtn">🔗 שלחו לחבר</button>
+  <button class="pill snd" id="sndBtn" aria-label="סאונד">🔇</button>
+</div>
+
+<div class="ov" id="intro">
+  <div class="card">
+    <h1>המנהרה<br>של יאיר</h1>
+    <div class="en">YAIR'S TUNNEL</div>
+    <div id="introBody"></div>
+    <button class="jump" id="jumpBtn">קפצו פנימה ↓</button>
+    <p class="small">אין תחתית. אין יציאה. יש וויפי חלש.</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <h3>הזמינו מישהו ליפול איתכם</h3>
+  <div class="sub">אי אפשר להוריד את המנהרה. אפשר רק לדחוף אליה חברים. הקישור ינחית אותם בדיוק בעומק שלכם, עם החפצים שזרקתם.</div>
+  <div class="gifts" id="giftView"></div>
+  <label for="note">מסר שייחרט על הקירות (לא חובה)</label>
+  <input id="note" maxlength="70" placeholder="למשל: אל תסתכל למטה, עמית">
+  <label for="linkOut">הקישור הסודי</label>
+  <input id="linkOut" class="link" readonly>
+  <div class="row"><button class="go" id="doShare">שליחה / העתקה</button><button class="x" id="closeSheet">סגירה</button></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const cv=$('#c'),cx=cv.getContext('2d');
+let W=0,H=0,DPR=1,F=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);F=Math.min(W,H)*.5}
+addEventListener('resize',resize);resize();
+
+/* ---------- seed / link state ---------- */
+const hp=new URLSearchParams(location.hash.slice(1));
+const ALPH='abcdefghjkmnpqrstuvwxyz23456789';
+const rid=n=>Array.from({length:n},()=>ALPH[Math.random()*ALPH.length|0]).join('');
+const incoming=hp.has('tunnel-id');
+const tunnelId=(hp.get('tunnel-id')||rid(6)).replace(/[^a-z0-9-]/gi,'').slice(0,24)||rid(6);
+let startDepth=parseInt(hp.get('d'),10);
+if(!isFinite(startDepth)||startDepth<0)startDepth=incoming?0:Math.floor(Math.random()*4200+60);
+startDepth=Math.min(startDepth,999999);
+const ITEMS=[['🥒','מלפפון'],['🎻','כינור'],['🍞','לחם'],['🪨','אבן'],['💌','מכתב אהבה'],['🧸','דובי']];
+const giftsIn=[...(hp.get('g')||'')].join('').match(/./gu)||[];
+const validGifts=giftsIn.filter(g=>ITEMS.some(i=>i[0]===g)).slice(0,8);
+const noteIn=(hp.get('m')||'').slice(0,70);
+function hashStr(s){let h=1779033703;for(const c of s){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return h>>>0}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry(hashStr(tunnelId));
+const baseHue=rnd()*360;
+if(!incoming)history.replaceState(null,'','#tunnel-id='+tunnelId);
+$('#tid').textContent='#'+tunnelId;
+
+/* ---------- content ---------- */
+const LAYERS=['פתח המנהרה','שכבת הגרביים האבודות','מחסן השלטים של כל הטלוויזיות','המעיים של הוויפי','ארכיון ההודעות שלא נשלחו','חניון תת-קרקעי (אין חניה)','בריכת הזמן המבוזבז','משרד הפניות של יאיר (סגור)','הליבה הרכה','מעבר לכל היגיון','קומה 3 (שוב?)','הצד האחורי של המקרר'];
+const MSGS=['עברת ליד קומה 3. אף אחד לא יודע למה יש פה קומה.','יאיר: אל תיגעו בקירות. הם רגישים.','שמעת? זה היה הד. או שזה היה דוד שלך.','המנהרה רוצה להזכיר לך: לא כיבית את הגז.','קיבלת הודעה: "איפה אתה?". לא נעים.','מישהו פה למטה מבשל שקשוקה. אין לך מושג מי.','הקירות מתקשרים. הם רוצים לדבר איתך על אחריות מורחבת לרכב.','אין קליטה מתחת לעומק 400 מ׳. גם למעלה אין, אבל עדיין.','חלפת על פני חתול שנופל בכיוון ההפוך. הוא לא התרשם.','יאיר: עוד קצת. אני כמעט בטוח.','נפילה חופשית היא בעצם מדיטציה עם מוטיבציה.','בעומק הזה, אפילו הדאגות שלך מתחילות לדאוג.','משהו לוחש את השם שלך. לא, רגע, זה "חומוס".','המנהרה עשתה לך לייק.','נכנסת לאזור זמן חדש. השעה כאן: עכשיו-ומשהו.','יאיר: התחתית בשיפוצים. תודה על הסבלנות.','אם תצעק/י עכשיו, אף אחד לא ישמע. חוץ מיאיר. יאיר תמיד שומע.','שלט חלוד: "אסור לרוץ במנהרה". אף אחד לא רץ. כולם נופלים.','ריח של פופקורן. מישהו צופה בך.','הקיר משמאל מתחיל לספר בדיחה. הוא שכח את הסוף.','יאיר: הוספתי עוד מטר. סתם, בשבילך.','הגעת לעומק שבו אמא שלך כבר הייתה מתקשרת.','זה היה פרפר? זה היה חשבון חשמל.','המנהרה שואלת אם את/ה רוצה לשמור את השינויים.','נראה שאיבדת משהו. בדקי/בדוק בכיס. זה היה הכבוד שלך.'];
+const OBJS=[['🧦','גרב בודדת. בת הזוג שלה במכונת כביסה של מישהו אחר.'],['🦆','ברווז. הוא אמר "קוואק" במבטא ירושלמי.'],['☎️','טלפון מצלצל. זה הבנק. לא עונים.'],['🪑','כיסא. יאיר מזמין אותך לשבת. אי אפשר, את/ה נופל/ת.'],['🫖','קומקום. רתח בפעם האחרונה ב־1987.'],['🐟','דג. גם הוא לא מבין איך הגיע לכאן.'],['🦷','שן. זו של יאיר. נא להחזיר.'],['🗝️','מפתח. לא פותח כלום, אבל מרגיש חשוב.'],['☂️','מטרייה. לא תעזור. כאן הגשם יורד למעלה.'],['🧀','גבינה. ריח של החלטות רעות.'],['📼','קלטת: "החתונה של דודה רחל, חלק 4".'],['🎈','בלון. הוא עולה. בוגד.'],['🥿','נעל בית. השמאלית. תמיד השמאלית.'],['🪥','מברשת שיניים. לא שלך. בטוח?'],['📎','מהדק. "נראה שאת/ה נופל/ת. צריך עזרה?"'],['🧾','קבלה מ־2009. עדיין לא החזרת את המוצר.'],['🦴','עצם. הכלב של יאיר מחפש אותה כבר שנים.'],['🕰️','שעון. הוא מאחר. גם את/ה.']];
+const DROP_ECHO=['…{i} נחת. מלמטה נשמע "תודה" חלש.','…{i} עדיין נופל. הוא יעדכן.','…שמעת את {i} פוגע במשהו רך. המשהו אמר "איי".','…{i} נבלע בחושך. החושך גיהק.','…{i} נחת על יאיר. יאיר מבקש להפסיק.','…{i} פתח עסק קטן שם למטה. מצליח לו.'];
+
+/* ---------- audio ---------- */
+const A={ctx:null,on:false,master:null,windF:null,windG:null,
+init(){if(this.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.ctx=new C();
+this.master=c.createGain();this.master.gain.value=0;this.master.connect(c.destination);
+const len=c.sampleRate*3,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+const n=c.createBufferSource();n.buffer=buf;n.loop=true;this.windF=c.createBiquadFilter();this.windF.type='bandpass';this.windF.Q.value=.8;this.windF.frequency.value=400;this.windG=c.createGain();this.windG.gain.value=.5;n.connect(this.windF).connect(this.windG).connect(this.master);n.start();
+const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;const dg=c.createGain();dg.gain.value=.07;lp.connect(dg).connect(this.master);
+[43.65,44.1,65.4].forEach(f=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start()});
+const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=.05;lfo.connect(lg).connect(dg.gain);lfo.start()},
+toggle(){this.init();if(!this.ctx)return false;this.ctx.resume();this.on=!this.on;this.master.gain.setTargetAtTime(this.on?.55:0,this.ctx.currentTime,.4);if(!this.on&&window.speechSynthesis)speechSynthesis.cancel();return this.on},
+speed(v){if(!this.on)return;const t=this.ctx.currentTime;this.windF.frequency.setTargetAtTime(250+v*260,t,.3);this.windG.gain.setTargetAtTime(.3+Math.min(v,6)*.12,t,.3)},
+tone(f0,f1,dur,type='sine',vol=.25){if(!this.on)return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,20),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(this.master);o.start(t);o.stop(t+dur+.05)},
+pop(){this.tone(900+Math.random()*500,120,.25,'triangle',.3)},
+drop(){this.tone(1200,60,2.2,'sine',.22)},
+thud(){this.tone(90,30,.6,'sine',.5)},
+creak(){this.tone(70+Math.random()*40,140+Math.random()*90,1.6,'sawtooth',.05)},
+say(t){if(!this.on||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.82;u.pitch=.2;u.volume=.5;speechSynthesis.speak(u)}catch(e){}}};
+
+/* ---------- world ---------- */
+const UNIT=10; // meters per world unit
+let cam=startDepth/UNIT, v=.8, targetV=.8, holding=false, caught=0, running=false, t0=performance.now(), time=0;
+const ZMAX=11, SP=.28;
+const px=w=>Math.sin(w*.13)*1.1+Math.sin(w*.041+1.3)*1.8;
+const py=w=>Math.cos(w*.11)*.9+Math.sin(w*.057)*1.4;
+function proj(z,ax=0,ay=0,rf=0){const w=cam+z;const ox=px(w)-px(cam+.35),oy=py(w)-py(cam+.35);return[W/2+(ox+Math.cos(ax)*rf)*F/z,H/2+(oy+Math.sin(ax)*rf)*F/z]}
+
+const dust=Array.from({length:140},()=>({a:Math.random()*6.283,z:Math.random()*ZMAX+.2,r:.85+Math.random()*.2}));
+let objs=[], drops=[], bursts=[], nextObj=1.2, nextMsg=6, nextEyes=14, lastLayer=-1, droppedLog=[];
+
+function spawnObj(z=ZMAX){const o=OBJS[Math.floor(rnd()*OBJS.length)];objs.push({k:'o',e:o[0],txt:o[1],a:rnd()*6.283,rf:.25+rnd()*.5,z,spin:(rnd()-.5)*2,rot:rnd()*6})}
+function spawnEyes(){objs.push({k:'eyes',a:Math.random()*6.283,rf:.72,z:ZMAX,blink:0})}
+function spawnGift(e){objs.push({k:'gift',e,txt:'מתנה מהחבר/ה ששלח/ה אותך: '+e+'. זה עדיין חם.',a:Math.random()*6.283,rf:.15+Math.random()*.3,z:3+Math.random()*6,spin:.6,rot:0})}
+
+/* ---------- UI helpers ---------- */
+const msgEl=$('#msg');let msgTimer;
+function say(text,ms=4200,voice=true){msgEl.textContent=text;msgEl.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>msgEl.classList.remove('on'),ms);if(voice)A.say(text)}
+function toast(text){const d=document.createElement('div');d.className='toast';d.textContent=text;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3700);const all=$('#toasts').children;if(all.length>3)all[0].remove()}
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+
+/* drop buttons */
+const dropsEl=$('#drops');
+ITEMS.slice(0,window.innerWidth<380?3:4).forEach(([e,name])=>{const b=document.createElement('button');b.className='ic';b.textContent=e;b.title='לזרוק '+name;b.setAttribute('aria-label','לזרוק '+name);b.addEventListener('pointerdown',ev=>ev.stopPropagation());b.addEventListener('click',()=>dropItem(e,name));dropsEl.appendChild(b)});
+function dropItem(e,name){if(!running)return;drops.push({e,z:.45,a:Math.random()*6.283,rf:.05,rot:0});droppedLog.push(e);if(droppedLog.length>8)droppedLog.shift();A.drop();toast('זרקת '+name+' '+e+' למטה');
+setTimeout(()=>{A.thud();toast(DROP_ECHO[Math.random()*DROP_ECHO.length|0].replace('{i}',name))},2200+Math.random()*2200)}
+
+/* ---------- input ---------- */
+function hit(x,y){const list=objs.slice().sort((a,b)=>a.z-b.z);for(const o of list){if(o.z<.35)continue;const[sx,sy]=proj(o.z,o.a,0,o.rf);const s=(o.k==='eyes'?F*.22:F*.2)/o.z;if(Math.hypot(sx-x,sy-y)<Math.max(s*.6,26))return o}return null}
+cv.addEventListener('pointerdown',e=>{if(!running)return;const o=hit(e.clientX,e.clientY);
+if(o){objs.splice(objs.indexOf(o),1);caught++;A.pop();burst(e.clientX,e.clientY);
+if(o.k==='eyes'){say(['יאיר: היי. אל תסתכל/י עליי ככה.','יאיר: אני לא פה. את/ה מדמיין/ת.','יאיר: תפסת אותי. מביך.'][Math.random()*3|0],3500)}else toast(o.e+' '+o.txt);
+if(navigator.vibrate)navigator.vibrate(12)}else{holding=true;$('#hint').style.opacity=0}});
+addEventListener('pointerup',()=>holding=false);addEventListener('pointercancel',()=>holding=false);
+addEventListener('wheel',e=>{targetV=Math.max(.15,Math.min(7,targetV+e.deltaY*.004));$('#hint').style.opacity=0},{passive:true});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowDown')holding=true;if(e.key==='ArrowUp')targetV=Math.max(.15,targetV-.4)});
+addEventListener('keyup',e=>{if(e.key===' '||e.key==='ArrowDown')holding=false});
+
+function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*6.283,s=60+Math.random()*220;bursts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h:baseHue+Math.random()*120})}}
+
+/* ---------- share ---------- */
+const sheet=$('#sheet'),scrim=$('#scrim');
+function buildLink(){const p=new URLSearchParams();p.set('tunnel-id',tunnelId);p.set('d',Math.floor(cam*UNIT));if(droppedLog.length)p.set('g',droppedLog.join(''));const m=$('#note').value.trim();if(m)p.set('m',m);return location.href.split('#')[0]+'#'+p.toString()}
+function openSheet(){$('#giftView').textContent=droppedLog.length?'ייחכו לחבר: '+droppedLog.join(''):'(זרקו משהו למטה והוא יחכה לחבר)';$('#linkOut').value=buildLink();sheet.classList.add('on');scrim.classList.add('on')}
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on')}
+$('#shareBtn').addEventListener('click',openSheet);$('#closeSheet').addEventListener('click',closeSheet);scrim.addEventListener('click',closeSheet);
+$('#note').addEventListener('input',()=>$('#linkOut').value=buildLink());
+$('#doShare').addEventListener('click',async()=>{const url=buildLink();$('#linkOut').value=url;
+const text='נפלתי למנהרה של יאיר. אני בעומק '+fmt(cam*UNIT)+' מ׳. בוא/י.';
+if(navigator.share){try{await navigator.share({title:'המנהרה של יאיר',text,url});closeSheet();return}catch(e){if(e&&e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(url);toast('הקישור הועתק. עכשיו תדחפו מישהו.');closeSheet()}catch(e){const i=$('#linkOut');i.focus();i.select();toast('סמנו והעתיקו את הקישור ידנית')}});
+[sheet,scrim].forEach(el=>el.addEventListener('pointerdown',e=>e.stopPropagation()));
+
+/* sound */
+$('#sndBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#sndBtn').addEventListener('click',()=>{const on=A.toggle();$('#sndBtn').textContent=on?'🔊':'🔇';if(on)toast('יאיר מדליק את הרמקולים. סליחה מראש.')});
+
+/* ---------- intro ---------- */
+const ib=$('#introBody');
+if(incoming){ib.innerHTML='<p>מישהו דחף אותך לכאן.</p><p>מנהרה <b style="color:var(--neon)">#'+tunnelId+'</b> · עומק <b style="color:var(--pink)">'+fmt(startDepth)+' מ׳</b></p>';
+if(noteIn){const n=document.createElement('div');n.className='note';n.textContent='חרוט על הקיר: "'+noteIn+'"';ib.appendChild(n)}
+if(validGifts.length){const g=document.createElement('p');g.textContent='משהו מחכה לך שם: '+validGifts.join(' ');ib.appendChild(g)}}
+else ib.innerHTML='<p>חור. עמוק. חשוך. ומצחיק בצורה מטרידה.</p><p>תיפלו בעומק אקראי. אין כפתור הורדה, אין יציאה — רק קישור לשלוח לחברים שלא אהבתם מספיק.</p>';
+$('#jumpBtn').addEventListener('click',()=>{$('#intro').classList.add('hide');running=true;if(!A.on){A.toggle();$('#sndBtn').textContent='🔊'}
+setTimeout(()=>{if(incoming&&noteIn)say('הקירות לוחשים: '+noteIn,5000);else say(incoming?'ברוך/ה הבא/ה לעומק '+fmt(startDepth)+'. יאיר מתנצל מראש.':'יאיר: אה, הגעת. תיפול/י בנוח.',4200)},700);
+validGifts.forEach((g,i)=>setTimeout(()=>spawnGift(g),1500+i*900))});
+
+for(let i=0;i<4;i++)spawnObj(3+rnd()*8);
+
+/* ---------- loop ---------- */
+function frame(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;time+=dt;
+const tv=holding?Math.max(targetV,4.5):targetV;v+=(tv-v)*Math.min(1,dt*2.2);if(!running)v=.35;
+cam+=v*dt;A.speed(v);
+const depthM=cam*UNIT;
+
+if(running){
+nextObj-=dt*(.6+v*.4);if(nextObj<=0){spawnObj();nextObj=1.4+rnd()*2.2}
+nextMsg-=dt;if(nextMsg<=0){say(MSGS[Math.random()*MSGS.length|0]);nextMsg=9+Math.random()*9;if(Math.random()<.5)A.creak()}
+nextEyes-=dt;if(nextEyes<=0){spawnEyes();nextEyes=18+Math.random()*20}
+const L=Math.floor(depthM/1000);if(L!==lastLayer){if(lastLayer!==-1){say('נכנסת ל: '+LAYERS[L%LAYERS.length],3600);A.thud()}lastLayer=L}
+}
+
+// draw bg
+const hue=(baseHue+depthM*.02)%360;
+cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(0,0,0,'+(.35+.3/(1+v))+')';cx.fillRect(0,0,W,H);
+const[vx,vy]=proj(ZMAX);const g=cx.createRadialGradient(vx,vy,0,vx,vy,F*.5);g.addColorStop(0,'hsla('+((hue+180)%360)+',100%,40%,.10)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+cx.globalCompositeOperation='lighter';
+
+// rings
+for(let w=Math.floor((cam+ZMAX)/SP)*SP;w>cam+.12;w-=SP){const z=w-cam;
+const[x,y]=proj(z);const r=F/z;const a=Math.max(0,Math.min(1,(1-z/ZMAX)))*Math.min(1,z*1.5);
+const idx=Math.round(w/SP);const h=(hue+idx*7)%360;const wob=Math.sin(idx*.7+time*2)*.04;
+cx.strokeStyle='hsla('+h+',100%,60%,'+(a*.18)+')';cx.lineWidth=Math.max(2,14/z);
+cx.beginPath();cx.ellipse(x,y,r*(1+wob),r*(1-wob),idx*.2,0,6.283);cx.stroke();
+cx.strokeStyle='hsla('+h+',100%,'+(idx%9===0?85:62)+'%,'+(a*.85)+')';cx.lineWidth=Math.max(.7,2.2/z);cx.stroke();}
+
+// streaking dust
+for(const d of dust){d.z-=v*dt*1.6;if(d.z<.15){d.z+=ZMAX;d.a=Math.random()*6.283}
+const[x1,y1]=proj(d.z,d.a,0,d.r),[x2,y2]=proj(d.z+.06+v*.05,d.a,0,d.r);const a=Math.min(1,(1-d.z/ZMAX))*.8;
+cx.strokeStyle='hsla('+((hue+60)%360)+',100%,75%,'+a+')';cx.lineWidth=Math.max(.6,1.6/d.z);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
+
+cx.globalCompositeOperation='source-over';
+// objects (far to near)
+objs.sort((a,b)=>b.z-a.z);
+cx.textAlign='center';cx.textBaseline='middle';
+for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.z-=v*dt*(o.k==='gift'?.6:1);if(o.z<.25){objs.splice(i,1)}}
+for(const o of objs){const[x,y]=proj(o.z,o.a,0,o.rf);const a=Math.min(1,(1-o.z/ZMAX)*1.4);cx.globalAlpha=Math.max(0,a);
+if(o.k==='eyes'){o.blink-=dt;if(o.blink<-3.2)o.blink=.18;const s=F*.05/o.z,open=o.blink>0?.1:1;
+cx.shadowColor='#ff2a2a';cx.shadowBlur=20;cx.fillStyle='#ff4040';[-1,1].forEach(k=>{cx.beginPath();cx.ellipse(x+k*s*1.4,y,s,s*.45*open,k*.15,0,6.283);cx.fill()});cx.shadowBlur=0}
+else{o.rot+=o.spin*dt;const s=Math.min(F*.2/o.z,420);cx.save();cx.translate(x,y);cx.rotate(o.rot);
+if(o.k==='gift'){cx.shadowColor='#ff3df2';cx.shadowBlur=24}
+cx.font=s+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.fillText(o.e,0,0);cx.restore();cx.shadowBlur=0}}
+cx.globalAlpha=1;
+
+// dropped items: fly away from viewer
+for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.z+=dt*(1.2+d.z*.9);d.rot+=dt*4;if(d.z>ZMAX){drops.splice(i,1);continue}
+const[x,y]=proj(d.z,d.a,0,d.rf);const s=F*.16/d.z;cx.globalAlpha=Math.max(0,1-d.z/ZMAX);cx.save();cx.translate(x,y+ (d.z<1?(1-d.z)*H*.25:0));cx.rotate(d.rot);cx.font=s+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.fillText(d.e,0,0);cx.restore()}
+cx.globalAlpha=1;
+
+// bursts
+for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.l-=dt*1.6;if(b.l<=0){bursts.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.96;b.vy*=.96;
+cx.fillStyle='hsla('+b.h+',100%,65%,'+b.l+')';cx.beginPath();cx.arc(b.x,b.y,2.5*b.l+1,0,6.283);cx.fill()}
+
+// vignette
+const vg=cx.createRadialGradient(W/2,H/2,F*.6,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.75)');cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+
+// HUD
+$('#depth').textContent=fmt(depthM)+' m';
+$('#speed').textContent=fmt(v*UNIT)+' m/s · caught '+caught;
+$('#layer').textContent=LAYERS[Math.floor(depthM/1000)%LAYERS.length];
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// keep URL pointing at current depth (lightweight, no history spam)
+setInterval(()=>{if(running&&!sheet.classList.contains('on')){const p=new URLSearchParams(location.hash.slice(1));p.set('tunnel-id',tunnelId);p.set('d',Math.floor(cam*UNIT));history.replaceState(null,'','#'+p.toString())}},4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&A.ctx)A.ctx.suspend();else if(A.ctx&&A.on)A.ctx.resume()});
+})();
+</script>
+</body>
+</html>
