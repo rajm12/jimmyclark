@@ -63,6 +63,9 @@ header p{margin:0;color:var(--mute);font-size:15px}
 .die.roll{animation:rl .18s linear infinite}
 @keyframes rl{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
 [data-loc]{cursor:pointer}
+#hl,#cks,#dice,#fly,#hit{pointer-events:none}
+#board{touch-action:none}
+.ghost{filter:drop-shadow(0 10px 10px rgba(0,0,0,.5))}
 /* overlay */
 .ov{position:fixed;inset:0;background:rgba(15,4,6,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
 .ov[hidden]{display:none}
@@ -154,7 +157,7 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
   <button class="btn" id="bCont" hidden>המשך את המשחק השמור</button>
   <details><summary>איך משחקים?</summary><ul>
    <li>הלבן נע נגד כיוון השעון לבית שבפינה הימנית התחתונה, השחור נע לכיוון ההפוך.</li>
-   <li>לוחצים על אבן מודגשת, ואז על אחת הנקודות המהבהבות. אפשר לקפוץ ישר לסכום שתי הקוביות.</li>
+   <li>לוחצים על אבן מוארת ואז על נקודה מהבהבת, או פשוט גוררים אותה. אם יש לה רק יעד אחד היא זזה מיד. אפשר לקפוץ ישר לסכום שתי הקוביות.</li>
    <li>אבן בודדת שנפגעת עולה לבר, וחייבים להכניס אותה לפני כל מהלך אחר.</li>
    <li>כשכל 15 האבנים בבית – מוציאים אותן החוצה. הראשון שמוציא הכל מנצח.</li>
    <li>מארס (2 נקודות): היריב לא הוציא אף אבן. מארס טורקי (3): ונשארה לו אבן בבר או בבית שלכם.</li>
@@ -486,6 +489,7 @@ function gameOver(p){
 
 /* ---------- UI ---------- */
 function ui(){
+ autoSel();
  for(const p of[0,1]){
   $('n'+p).textContent=name(p);$('s'+p).textContent=score[p];
   $('pp'+p).textContent='פיפס '+(G?pip(G.s,p):167)+(G&&G.s.off[p]?` · בחוץ ${G.s.off[p]}`:'');
@@ -494,11 +498,11 @@ function ui(){
  let msg='ברוכים הבאים',hint='בחרו מצב משחק כדי להתחיל';
  const human=G&&!isAI(G.turn);
  if(G){
-  const n=name(G.turn);
+  const n=name(G.turn);const tn=S.mode==='ai'&&!G.turn?'התור שלך':'התור של '+n;
   if(G.phase==='opening'){msg=G.tie?'תיקו – מטילים שוב':'הטלת פתיחה';hint='כל צד מטיל קובייה אחת – הגבוה מתחיל'}
-  else if(G.phase==='roll'){msg='התור של '+n;hint=human?'הטילו את הקוביות':'המחשב מטיל...'}
-  else if(G.phase==='move'){msg='התור של '+n;hint=!human?'המחשב חושב...':sel!==null?'בחרו לאן להזיז':G.s.bar[G.turn]?'חייבים להכניס קודם את האבן מהבר':'בחרו אבן להזזה'}
-  else if(G.phase==='done'){msg='התור של '+n;hint=G.stuck?'אין מהלכים חוקיים – התור עובר':human?'סיימתם? לחצו על סיים תור':'...'}
+  else if(G.phase==='roll'){msg=tn;hint=human?'הטילו את הקוביות':'המחשב מטיל...'}
+  else if(G.phase==='move'){msg=tn;hint=!human?'המחשב חושב...':sel!==null?'לחצו על אחת הנקודות המהבהבות':G.s.bar[G.turn]?'חייבים להכניס קודם את האבן מהבר':'לחצו על אבן מוארת, או גררו אותה'}
+  else if(G.phase==='done'){msg=tn;hint=G.stuck?'אין מהלכים חוקיים – התור עובר':human?'סיימתם? לחצו על סיים תור':'...'}
   else if(G.phase==='over'){msg='המשחק נגמר';hint='לחצו על משחק חדש לסיבוב נוסף'}
  }
  $('msg').textContent=msg;$('hint').textContent=hint;
@@ -519,11 +523,34 @@ function onLoc(loc){
  if(busy||G.phase!=='move'||isAI(G.turn))return;
  if(sel!==null&&targets.has(loc)){play(targets.get(loc));return}
  if(sel===loc){sel=null;targets=new Map();ui();return}
- if(legal(G.s,G.turn,G.dice).some(m=>m.from===loc)){sel=loc;targets=paths(G.s,G.turn,G.dice,loc);sfx('tick')}
+ if(legal(G.s,G.turn,G.dice).some(m=>m.from===loc)){sel=loc;targets=paths(G.s,G.turn,G.dice,loc);if(targets.size===1){play([...targets.values()][0]);return}sfx('tick')}
  else{sel=null;targets=new Map()}
  ui();
 }
-$('board').addEventListener('click',e=>{const t=e.target.closest('[data-loc]');if(!t)return;let l=t.dataset.loc;if(l!=='bar'&&l!=='off')l=+l;onLoc(l)});
+function locAt(x,y){const t=document.elementFromPoint(x,y)?.closest('#board [data-loc]');if(!t)return null;const l=t.dataset.loc;return l==='bar'||l==='off'?l:+l}
+function svgPt(x,y){const b=$('board'),m=b.getScreenCTM();if(!m)return{x:0,y:0};const p=b.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(m.inverse());return{x:q.x,y:q.y}}
+const canAct=()=>G&&G.phase==='move'&&!busy&&!isAI(G.turn);
+let drag=null;
+function endDrag(){if(drag&&drag.el){drag.el.remove();render()}drag=null}
+$('board').addEventListener('pointerdown',e=>{if(e.button>0)return;const loc=locAt(e.clientX,e.clientY);if(loc===null)return;drag={loc,x:e.clientX,y:e.clientY,el:null};try{$('board').setPointerCapture(e.pointerId)}catch(_){}});
+$('board').addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.el){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10||!canAct())return;
+  if(!legal(G.s,G.turn,G.dice).some(m=>m.from===drag.loc))return;
+  sel=drag.loc;targets=paths(G.s,G.turn,G.dice,sel);ui();
+  render(G.s,{loc:sel,p:G.turn});
+  drag.el=document.createElementNS('http://www.w3.org/2000/svg','use');drag.el.setAttribute('href','#ck'+G.turn);drag.el.setAttribute('class','ghost');$('fly').appendChild(drag.el);
+ }
+ const q=svgPt(e.clientX,e.clientY);drag.el.setAttribute('transform',`translate(${q.x},${q.y}) scale(1.15)`);
+});
+$('board').addEventListener('pointerup',e=>{
+ if(!drag)return;const d=drag,to=locAt(e.clientX,e.clientY);
+ if(d.el){endDrag();if(canAct()&&sel===d.loc&&to!==null&&targets.has(to))play(targets.get(to));else ui();return}
+ drag=null;if(to!==null)onLoc(to);
+});
+$('board').addEventListener('pointercancel',()=>{endDrag();ui()});
+function autoSel(){if(!canAct()||sel!==null)return;const src=uniq(legal(G.s,G.turn,G.dice).map(m=>m.from));if(src.length===1){sel=src[0];targets=paths(G.s,G.turn,G.dice,sel)}}
 $('bRoll').onclick=()=>G&&(G.phase==='opening'?openRoll():roll());
 $('bUndo').onclick=undo;$('bEnd').onclick=endTurn;
 $('bNew').onclick=newGame;$('bAgain').onclick=newGame;
