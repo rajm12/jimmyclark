@@ -60,8 +60,11 @@ h1{flex:none;font:400 clamp(30px,4vw,46px)/1.05 "Secular One",Rubik,sans-serif;m
 .bw{position:relative;user-select:none;width:100%;max-width:max(420px,calc((100svh - 110px)*1.316));margin:0 auto}
 #board{display:block;width:100%;height:auto;direction:ltr;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
 #flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-#flash em{font-style:normal;display:inline-block;color:#fff;font-size:1.22em;-webkit-text-stroke:.05em #fff;text-shadow:0 4px 0 #5a1a12,0 0 18px #ffd77e,0 0 36px #ffb52e;animation:gpop .6s ease-in-out 2 alternate}
-@keyframes gpop{to{transform:scale(1.15) rotate(-3deg)}}
+#toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;z-index:25;pointer-events:none;display:flex;align-items:center;gap:8px;padding:7px 20px 8px;border-radius:999px;background:linear-gradient(#4f1820,#2a0c10);border:1.5px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,230,170,.25);font:400 clamp(18px,2.4vw,24px)/1.1 "Secular One",sans-serif;color:var(--gold2);white-space:nowrap;opacity:0;transform:translate(-50%,-140%)}
+#toast em{font-style:normal;color:#fff;text-shadow:0 0 10px rgba(255,215,126,.9)}
+#toast svg{width:1.1em;height:1.1em;flex:none}
+#toast.go{animation:tst 1.7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-140%)}16%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-60%)}}
 #flash span{font:400 clamp(36px,8vw,84px)/1 "Secular One",sans-serif;color:var(--gold2);text-shadow:0 4px 0 #5a1a12,0 0 40px rgba(0,0,0,.8);opacity:0}
 #flash span.go{animation:fl 1.3s ease-out}
 @keyframes fl{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
@@ -264,6 +267,7 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
  </div>
  <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 Q150 0 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0Z"/></svg>
 </div>
+<div id="toast" aria-live="polite"><svg viewBox="-12 -12 24 24"><rect x="-10" y="-10" width="20" height="20" rx="4.5" fill="#fffaf0" stroke="#c9a25a" stroke-width="1.4"/><circle cx="-5" cy="-5" r="2" fill="#3a1407"/><circle r="2" fill="#3a1407"/><circle cx="5" cy="5" r="2" fill="#3a1407"/></svg><span><em>גל</em>גל אותה!</span></div>
 <canvas id="fx"></canvas>
 
 <script>
@@ -671,7 +675,7 @@ function ui(){
  drawNums();drawDice();drawHL();
 }
 let fT;
-function flashGal(){flash('');const s=$('flash').firstElementChild;s.innerHTML='<em>גל</em>גל אותה!'}
+function flashGal(){const t=$('toast');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}
 function flash(t){const s=$('flash').firstElementChild;s.textContent=t;s.classList.remove('go');void s.offsetWidth;s.classList.add('go');clearTimeout(fT);fT=setTimeout(()=>s.classList.remove('go'),1400)}
 function onLoc(loc){
  if(!G)return;
