@@ -14,21 +14,22 @@
 html,body{margin:0}
 body{min-height:100vh;background:radial-gradient(ellipse 90% 60% at 50% 0%,#6a2029 0%,#3a1218 45%,#1b080b 100%) fixed;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-main{max-width:1180px;margin:0 auto;padding:14px 16px 32px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-h1{font:400 clamp(34px,6vw,52px)/1.05 "Secular One",Rubik,sans-serif;margin:0;color:var(--gold2);text-shadow:0 2px 0 #5a1a12,0 8px 24px rgba(0,0,0,.5)}
-header p{margin:0;color:var(--mute);font-size:15px}
-.hud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:stretch;margin-bottom:10px}
-.pl{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;transition:border-color .3s,box-shadow .3s,transform .3s}
+main{max-width:1680px;margin:0 auto;padding:10px 16px 16px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+h1{flex:none;font:400 clamp(30px,4vw,46px)/1.05 "Secular One",Rubik,sans-serif;margin:0;color:var(--gold2);text-shadow:0 2px 0 #5a1a12,0 8px 24px rgba(0,0,0,.5)}
+.game{display:grid;grid-template-columns:minmax(130px,200px) minmax(0,1fr) minmax(130px,200px);gap:16px;align-items:center}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;transition:border-color .3s,box-shadow .3s,transform .3s}
 .pl.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,184,90,.18),0 0 28px rgba(232,184,90,.25);transform:translateY(-2px)}
-.chip{width:30px;height:30px;border-radius:50%;grid-row:span 2}
+.chip{width:48px;height:48px;border-radius:50%;flex:none}
 .chip.w{background:radial-gradient(circle at 35% 30%,#fffaf0,#d8c49d 70%);box-shadow:inset 0 0 0 2px #a88c5c}
 .chip.b{background:radial-gradient(circle at 35% 30%,#5a5a64,#121216 70%);box-shadow:inset 0 0 0 2px #c9a25a}
-.pn{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn{max-width:100%;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp{color:var(--mute);font-size:14px}
-.sc{grid-row:span 2;font:400 34px/1 "Secular One",sans-serif;color:var(--gold2)}
-.acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.acts .btn{min-height:44px;padding:0 6px;font-size:15px;white-space:nowrap}
+.sc{font:400 54px/1 "Secular One",sans-serif;color:var(--gold2)}
+.acts{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:10px}
+.acts .btn{min-height:48px;padding:0 6px;font-size:16px;white-space:nowrap}
+.acts .btn:not(.pri){font-size:15px}
 .acts[hidden]{display:none}
 #gal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,rgba(23,82,90,.92),rgba(10,30,34,.97));cursor:pointer;animation:gin .35s ease-out}
 #gal[hidden]{display:none}
@@ -45,16 +46,15 @@ header p{margin:0;color:var(--mute);font-size:15px}
 .gs{margin-top:16px;font-size:clamp(18px,4vw,24px);font-weight:700;color:#fff4dc}
 .wave{position:absolute;bottom:0;left:0;width:200%;height:90px;fill:rgba(255,215,126,.35);animation:sw 2.5s linear infinite}
 @keyframes sw{to{transform:translateX(-50%)}}
-.st{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.st{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 #msg{font-weight:700;font-size:18px}
 #hint{color:var(--mute);font-size:14px}
-.bw{position:relative;user-select:none;max-width:max(520px,calc((100svh - 240px)*1.316));margin:0 auto}
+.bw{position:relative;user-select:none;width:100%;max-width:max(420px,calc((100svh - 110px)*1.316));margin:0 auto}
 #board{display:block;width:100%;height:auto;direction:ltr;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
 #flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #flash span{font:400 clamp(36px,8vw,84px)/1 "Secular One",sans-serif;color:var(--gold2);text-shadow:0 4px 0 #5a1a12,0 0 40px rgba(0,0,0,.8);opacity:0}
 #flash span.go{animation:fl 1.3s ease-out}
 @keyframes fl{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);font-weight:500;transition:background .2s,transform .1s,opacity .2s}
 .btn:hover:not(:disabled){background:rgba(255,255,255,.12)}
 .btn:active:not(:disabled){transform:scale(.97)}
@@ -63,10 +63,8 @@ header p{margin:0;color:var(--mute);font-size:15px}
 .btn.pri:hover:not(:disabled){background:linear-gradient(#ffd788,#e2a648)}
 .btn.glow:not(:disabled){animation:gl 1.6s infinite}
 @keyframes gl{50%{box-shadow:0 4px 0 #8a5a1c,0 0 0 6px rgba(255,215,126,.25),0 8px 26px rgba(255,200,90,.45)}}
-.sep{flex-basis:100%;height:0}
 .btn.sm{min-height:44px;font-size:15px;padding:0 14px}
 :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
-.keys{text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
 /* svg */
 .ring{fill:none;stroke:#ffd77e;stroke-width:3.5;animation:pu 1.3s ease-in-out infinite}
 .ring.sel{stroke:#fff3c4;stroke-width:5;animation:none;filter:drop-shadow(0 0 6px #ffd77e)}
@@ -104,11 +102,14 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
 .kind{display:inline-block;background:var(--gold);color:#3a1407;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:10px}
 .tally{font-size:18px;margin-bottom:12px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
-@media(max-width:700px){
- .hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .st{grid-column:1/-1;order:-1}
- .pl{padding:8px 10px}.sc{font-size:28px}.pn{font-size:15px}
- .keys{display:none}
+@media(max-height:520px){.pl{padding:10px 8px}.chip{width:34px;height:34px}.sc{font-size:36px}.acts .btn{min-height:44px}.acts{margin-top:4px;gap:6px}.game{grid-template-columns:minmax(118px,170px) minmax(0,1fr) minmax(118px,170px);gap:10px}.bw{max-width:calc((100svh - 96px)*1.316)}header{margin-bottom:4px}main{padding-top:6px;padding-bottom:6px}.st{padding:2px 10px}#msg{font-size:16px}#hint{font-size:13px}}
+@media(max-width:760px) and (orientation:portrait){
+ header{flex-wrap:wrap}.st{order:3;flex-basis:100%}
+ .game{grid-template-columns:minmax(0,1fr);gap:10px}#p1{order:-1}#p0{order:2}
+ .pl{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:10px;gap:4px 10px}
+ .chip{width:32px;height:32px}.sc{font-size:32px}
+ .acts{flex-direction:row;margin-top:4px}.acts .btn{flex:1;min-width:0;font-size:14px}.acts .btn:not(.pri){font-size:13px}
+ .bw{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -117,15 +118,12 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
 <main>
  <header>
   <h1>שש בש</h1>
-  <p>משחק לשניים על אותו מסך, או נגד המחשב</p>
+  <div class="st"><div id="msg">ברוכים הבאים</div><div id="hint">בחרו מצב משחק כדי להתחיל</div></div>
+  <div class="tools"><button class="btn sm" id="bNew">משחק חדש</button><button class="btn sm" id="bMenu">תפריט</button><button class="btn sm" id="bSnd">צליל: פועל</button></div>
  </header>
 
- <section class="hud">
-  <div class="pl" id="p0"><span class="chip w"></span><span class="pn" id="n0">לבן</span><span class="sc" id="s0">0</span><span class="pp" id="pp0">פיפס 167</span><div class="acts" id="a0"><button class="btn pri" id="bR0">הטלה</button><button class="btn pri" id="bE0">סיים תור</button></div></div>
-  <div class="st"><div id="msg">ברוכים הבאים</div><div id="hint">בחרו מצב משחק כדי להתחיל</div></div>
-  <div class="pl" id="p1"><span class="chip b"></span><span class="pn" id="n1">שחור</span><span class="sc" id="s1">0</span><span class="pp" id="pp1">פיפס 167</span><div class="acts" id="a1"><button class="btn pri" id="bR1">הטלה</button><button class="btn pri" id="bE1">סיים תור</button></div></div>
- </section>
-
+ <div class="game">
+  <aside class="pl" id="p0"><span class="chip w"></span><span class="pn" id="n0">לבן</span><span class="sc" id="s0">0</span><span class="pp" id="pp0">פיפס 167</span><div class="acts" id="a0"><button class="btn pri" id="bR0">הטלה</button><button class="btn pri" id="bE0">סיים תור</button><button class="btn" id="bU0">בטל מהלך</button></div></aside>
  <div class="bw">
   <svg id="board" viewBox="0 0 1000 760" role="img" aria-label="לוח שש בש">
    <defs>
@@ -151,13 +149,8 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
   <div id="flash"><span></span></div>
  </div>
 
- <div class="ctl">
-  <button class="btn sm" id="bUndo">בטל מהלך</button>
-  <button class="btn sm" id="bNew">משחק חדש</button>
-  <button class="btn sm" id="bMenu">תפריט</button>
-  <button class="btn sm" id="bSnd">צליל: פועל</button>
+  <aside class="pl" id="p1"><span class="chip b"></span><span class="pn" id="n1">שחור</span><span class="sc" id="s1">0</span><span class="pp" id="pp1">פיפס 167</span><div class="acts" id="a1"><button class="btn pri" id="bR1">הטלה</button><button class="btn pri" id="bE1">סיים תור</button><button class="btn" id="bU1">בטל מהלך</button></div></aside>
  </div>
- <div class="keys">קיצורים: רווח – הטלה לשחקן שבתור · Enter – סיום תור · Z – ביטול מהלך · Esc – ביטול בחירה</div>
 </main>
 
 <div class="ov" id="menu">
@@ -176,6 +169,7 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
    <li>אבן בודדת שנפגעת עולה לבר, וחייבים להכניס אותה לפני כל מהלך אחר.</li>
    <li>כשכל 15 האבנים בבית – מוציאים אותן החוצה. הראשון שמוציא הכל מנצח.</li>
    <li>סגרתם את כל 6 הנקודות בבית כשליריב יש אבן בבר? זה מצב גל!</li>
+   <li>קיצורי מקלדת: רווח – הטלה, Enter – סיום תור, Z – ביטול מהלך, Esc – ביטול בחירה.</li>
    <li>מארס (2 נקודות): היריב לא הוציא אף אבן. מארס טורקי (3): ונשארה לו אבן בבר או בבית שלכם.</li>
   </ul></details>
  </div>
@@ -544,6 +538,7 @@ function ui(){
   const cr=!!G&&!busy&&!isAI(p)&&(G.phase==='opening'&&(!G.open||G.open[p]==null)||G.phase==='roll'&&G.turn===p);
   const ce=!!G&&!busy&&!isAI(p)&&G.phase==='done'&&G.turn===p&&!G.stuck;
   $('bR'+p).disabled=!cr;$('bR'+p).classList.toggle('glow',cr);
+  $('bU'+p).disabled=!(G&&!busy&&!isAI(p)&&G.turn===p&&G.undo.length&&['move','done'].includes(G.phase));
   $('bE'+p).disabled=!ce;$('bE'+p).classList.toggle('glow',ce);
  }
  let msg='ברוכים הבאים',hint='בחרו מצב משחק כדי להתחיל';
@@ -557,7 +552,6 @@ function ui(){
   else if(G.phase==='over'){msg='המשחק נגמר';hint='לחצו על משחק חדש לסיבוב נוסף'}
  }
  $('msg').textContent=msg;$('hint').textContent=hint;
- $('bUndo').disabled=!(G&&human&&!busy&&G.undo.length&&['move','done'].includes(G.phase));
  $('bSnd').textContent='צליל: '+(muted?'כבוי':'פועל');
  drawNums();drawDice();drawHL();
 }
@@ -599,7 +593,7 @@ $('board').addEventListener('pointerup',e=>{
 $('board').addEventListener('pointercancel',()=>{endDrag();ui()});
 function autoSel(){if(!canAct()||sel!==null)return;const src=uniq(legal(G.s,G.turn,G.dice).map(m=>m.from));if(src.length===1){sel=src[0];targets=paths(G.s,G.turn,G.dice,sel)}}
 for(const p of[0,1]){$('bR'+p).onclick=()=>G&&(G.phase==='opening'?openRoll(p):G.turn===p&&roll());$('bE'+p).onclick=()=>G&&G.turn===p&&endTurn()}
-$('bUndo').onclick=undo;
+for(const p of[0,1])$('bU'+p).onclick=()=>G&&G.turn===p&&undo();
 $('bNew').onclick=newGame;$('bAgain').onclick=newGame;
 $('bMenu').onclick=$('bMenu2').onclick=openMenu;
 $('bSnd').onclick=()=>{muted=!muted;ui();try{localStorage.setItem(LS+'.m',muted?'1':'')}catch(e){}};
