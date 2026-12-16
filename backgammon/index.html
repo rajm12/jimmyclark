@@ -104,6 +104,16 @@ summary{cursor:pointer;color:var(--ink);min-height:32px}
 details ul{padding-inline-start:18px;margin:6px 0 0}
 .big{font:400 clamp(40px,9vw,60px)/1.05 "Secular One",sans-serif;color:var(--gold2);margin:6px 0}
 .kind{display:inline-block;background:var(--gold);color:#3a1407;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:10px}
+.qq{font-size:clamp(28px,6vw,38px)!important;margin:4px 0 6px!important}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box .qo{margin:0;min-height:60px;display:flex;align-items:center;gap:10px;text-align:start;font-size:17px;padding:8px 12px}
+.qo b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a1407}
+.qo:disabled{opacity:.5}
+.box .qo.ok{opacity:1;background:#2f8f5b;border-color:#8fe8b3;color:#fff}
+.box .qo.bad{opacity:1;background:#a8322a;border-color:#ff9c8c;color:#fff}
+.qr{min-height:30px;margin-top:12px;font-weight:700;font-size:19px}
+.qr.good{color:#8fe8b3}.qr.nope{color:#ff9c8c}
+@media(max-width:420px){.qopts{grid-template-columns:1fr}}
 .tally{font-size:18px;margin-bottom:12px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40}
 @media(max-height:520px){.pl{padding:10px 8px}.chip{width:34px;height:34px}.sc{font-size:36px}.acts .btn{min-height:44px}.acts{margin-top:4px;gap:6px}.game{grid-template-columns:minmax(118px,170px) minmax(0,1fr) minmax(118px,170px);gap:10px}.bw{max-width:calc((100svh - 96px)*1.316)}header{margin-bottom:4px}main{padding-top:6px;padding-bottom:6px}.st{padding:2px 10px}#msg{font-size:16px}#hint{font-size:13px}}
@@ -174,11 +184,22 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
    <li>כשכל 15 האבנים בבית – מוציאים אותן החוצה. הראשון שמוציא הכל מנצח.</li>
    <li>סגרתם את כל 6 הנקודות בבית כשליריב יש אבן בבר? זה מצב גל!</li>
    <li>קיצורי מקלדת: רווח – הטלה, Enter – סיום תור, Z – ביטול מהלך, Esc – ביטול בחירה.</li>
+   <li>נשארה ליריב אבן אחרונה? מקבלים חידון. תשובה נכונה = 2 תורים ברצף.</li>
    <li>מארס (2 נקודות): היריב לא הוציא אף אבן. מארס טורקי (3): ונשארה לו אבן בבר או בבית שלכם.</li>
   </ul></details>
  </div>
 </div>
 
+<div class="ov" id="quiz" hidden>
+ <div class="box">
+  <div class="kind">חידון בונוס</div>
+  <h2 class="qq" id="qQ"></h2>
+  <p id="qW"></p>
+  <div class="qopts" id="qO"></div>
+  <div class="qr" id="qR"></div>
+  <button class="btn pri" id="qC" hidden>המשך</button>
+ </div>
+</div>
 <div class="ov" id="over" hidden>
  <div class="box">
   <div class="big" id="wName"></div>
@@ -421,7 +442,7 @@ function snap(){return{s:clone(G.s),dice:G.dice.slice(),show:G.show.map(o=>({...
 function useDie(d){G.dice=rm(G.dice,d);const o=G.show.find(o=>o.v===d&&!o.used);if(o)o.used=true}
 function newGame(){
  tok++;busy=false;sel=null;targets=new Map();memo.clear();
- G={s:initState(),turn:0,dice:[],show:[],phase:'opening',undo:[],stuck:false,open:[null,null],gal:[false,false]};
+ G={s:initState(),turn:0,dice:[],show:[],phase:'opening',undo:[],stuck:false,open:[null,null],gal:[false,false],extra:[0,0],quizDone:false};
  $('over').hidden=true;$('menu').hidden=true;
  render();ui();save();
 }
@@ -483,12 +504,53 @@ function after(){
  ui();save();
  if(G.phase==='done'&&isAI(p)){const t=tok;setTimeout(()=>{if(t===tok)endTurn()},650)}
 }
-function endTurn(){
+async function endTurn(){
  if(!G||G.phase!=='done'||busy)return;
- G.turn=1-G.turn;G.phase='roll';G.dice=[];G.show=[];G.undo=[];G.stuck=false;sel=null;targets=new Map();
+ if(!G.extra)G.extra=[0,0];
+ const p=G.turn,q=1-p,t=tok;let next=q;
+ if(G.extra[p]>0){G.extra[p]--;next=p}
+ G.turn=next;G.phase='roll';G.dice=[];G.show=[];G.undo=[];G.stuck=false;sel=null;targets=new Map();
  render();ui();save();
- if(isAI(G.turn)){const t=tok;setTimeout(()=>{if(t===tok)roll()},700)}
+ if(next===p)flash('תור נוסף!');
+ else if(G.s.off[p]===14&&!G.quizDone){
+  G.quizDone=true;busy=true;ui();save();
+  const ok=await showQuiz(q);
+  if(t!==tok)return;
+  busy=false;if(ok)G.extra[q]=1;ui();save();
+ }
+ if(isAI(G.turn))setTimeout(()=>{if(t===tok)roll()},700);
 }
+const QUIZ=[
+ {q:'בן כמה גל?',o:['51','53','60','61'],a:0},
+ {q:'במה עוסק גל?',o:['שחקן כדורסל','מנטור לקבלת שבת','אופה פיצות','נוהג בפורמולה'],a:1},
+ {q:'איזו דמות מזכירה את גל?',o:['בובספוג','יניב','דניאל מדלי','סקווידוויד'],a:3}
+];
+function showQuiz(q){
+ return new Promise(res=>{
+  const Q=QUIZ[Math.random()*QUIZ.length|0],ov=$('quiz'),O=$('qO');
+  $('qQ').textContent=Q.q;
+  $('qW').textContent=isAI(q)?'המחשב מנסה לענות. אם יצדק, הוא יקבל 2 תורים ברצף!':name(q)+', ענו נכון וקבלו 2 תורים ברצף!';
+  $('qR').textContent='';$('qR').className='qr';$('qC').hidden=true;
+  O.innerHTML=Q.o.map((o,i)=>`<button class="btn qo" data-i="${i}"><b>${i+1}</b><span></span></button>`).join('');
+  [...O.children].forEach((b,i)=>b.querySelector('span').textContent=Q.o[i]);
+  ov.hidden=false;sfx('tick');
+  let done=false;
+  const pick=i=>{
+   if(done)return;done=true;quizPick=null;
+   const ok=i===Q.a,bs=[...O.children];
+   bs.forEach(b=>b.disabled=true);
+   bs[Q.a].classList.add('ok');if(!ok)bs[i].classList.add('bad');
+   $('qR').textContent=ok?(isAI(q)?'המחשב צדק! הוא מקבל 2 תורים ברצף':'נכון! מקבלים 2 תורים ברצף'):'טעות! התשובה הנכונה: '+Q.o[Q.a];
+   $('qR').classList.add(ok?'good':'nope');
+   sfx(ok?'win':'lose');if(ok&&!isAI(q))confetti();
+   const fin=()=>{ov.hidden=true;res(ok)};
+   if(isAI(q))setTimeout(fin,2600);else{$('qC').hidden=false;$('qC').onclick=fin;$('qC').focus()}
+  };
+  if(isAI(q))setTimeout(()=>pick(Math.random()*4|0),1800);
+  else{O.onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)};quizPick=pick}
+ });
+}
+let quizPick=null;
 function undo(){
  if(!G||busy||!G.undo.length||isAI(G.turn)||!['move','done'].includes(G.phase))return;
  const u=G.undo.pop();G.s=u.s;G.dice=u.dice;G.show=u.show;G.phase='move';sel=null;targets=new Map();
@@ -554,7 +616,7 @@ function ui(){
  if(G){
   const n=name(G.turn);const tn=S.mode==='ai'&&!G.turn?'התור שלך':'התור של '+n;
   if(G.phase==='opening'){msg=G.tie?'תיקו – מטילים שוב':'הטלת פתיחה';hint='כל שחקן לוחץ על כפתור ההטלה שלו – הגבוה מתחיל'}
-  else if(G.phase==='roll'){msg=tn;hint=human?'לחצו על כפתור ההטלה שלכם':'המחשב מטיל...'}
+  else if(G.phase==='roll'){msg=tn;hint=(G.extra&&G.extra[G.turn]?'בונוס: אחרי התור הזה יש לכם עוד תור! ':'')+(human?'לחצו על כפתור ההטלה שלכם':'המחשב מטיל...')}
   else if(G.phase==='move'){msg=tn;hint=!human?'המחשב חושב...':sel!==null?'לחצו על אחת הנקודות המהבהבות':G.s.bar[G.turn]?'חייבים להכניס קודם את האבן מהבר':'לחצו על אבן מוארת, או גררו אותה'}
   else if(G.phase==='done'){msg=tn;hint=G.stuck?'אין מהלכים חוקיים – התור עובר':human?'סיימתם? לחצו על סיים תור':'...'}
   else if(G.phase==='over'){msg='המשחק נגמר';hint='לחצו על משחק חדש לסיבוב נוסף'}
@@ -606,6 +668,7 @@ $('bNew').onclick=newGame;$('bAgain').onclick=newGame;
 $('bMenu').onclick=$('bMenu2').onclick=openMenu;
 $('bSnd').onclick=()=>{muted=!muted;ui();try{localStorage.setItem(LS+'.m',muted?'1':'')}catch(e){}};
 document.addEventListener('keydown',e=>{
+ if(!$('quiz').hidden){if(quizPick&&/^[1-4]$/.test(e.key))quizPick(+e.key-1);return}
  if(!$('menu').hidden||!$('over').hidden||!$('gal').hidden||e.target.tagName==='INPUT')return;
  if(e.code==='Space'){e.preventDefault();if(G&&G.phase==='opening'){const p=G.open&&G.open[0]!=null?1:0;$('bR'+p).click()}else if(G)$('bR'+G.turn).click()}
  else if(e.key==='Enter'){e.preventDefault();endTurn()}
