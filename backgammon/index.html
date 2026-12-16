@@ -12,6 +12,10 @@
 :root{color-scheme:dark;--bg:#2a0f14;--ink:#f6ead2;--mute:#cdb48f;--gold:#e8b85a;--gold2:#ffd77e;--card:rgba(20,6,8,.55);--line:rgba(232,184,90,.28)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{min-height:100vh;background:radial-gradient(ellipse 90% 60% at 50% 0%,#6a2029 0%,#3a1218 45%,#1b080b 100%) fixed;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 main{max-width:1680px;margin:0 auto;padding:10px 16px 16px}
@@ -715,6 +719,10 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape'){sel=null;targets=new Map();ui()}
 });
 
+const editable=t=>t&&t.closest&&t.closest('input,textarea');
+document.addEventListener('selectstart',e=>{if(!editable(e.target))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(!editable(e.target))e.preventDefault()});
+document.addEventListener('dblclick',e=>{if(!editable(e.target))e.preventDefault()});
 /* ---------- menu ---------- */
 function seg(id,v){for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===v)}
 function syncMenu(){seg('mode',S.mode);seg('lvl',S.level);$('l1').hidden=S.mode==='ai';$('lvlw').hidden=S.mode!=='ai';$('in0').value=S.names[0];$('in1').value=S.names[1]}
