@@ -27,6 +27,24 @@ header p{margin:0;color:var(--mute);font-size:15px}
 .pn{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp{color:var(--mute);font-size:14px}
 .sc{grid-row:span 2;font:400 34px/1 "Secular One",sans-serif;color:var(--gold2)}
+.acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.acts .btn{min-height:44px;padding:0 6px;font-size:15px;white-space:nowrap}
+.acts[hidden]{display:none}
+#gal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,rgba(23,82,90,.92),rgba(10,30,34,.97));cursor:pointer;animation:gin .35s ease-out}
+#gal[hidden]{display:none}
+@keyframes gin{from{opacity:0}}
+.rays{position:absolute;width:220vmax;height:220vmax;background:repeating-conic-gradient(rgba(255,215,126,.16) 0 9deg,transparent 9deg 18deg);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.gin{position:relative;text-align:center;padding:16px}
+.gt{font:400 clamp(56px,14vw,130px)/1 "Secular One",sans-serif;color:var(--gold2);text-shadow:0 5px 0 #5a1a12,0 0 40px rgba(0,0,0,.6);margin-bottom:14px;direction:rtl}
+.gt span{display:inline-block;animation:wv 1s ease-in-out infinite}
+@keyframes wv{50%{transform:translateY(-22px) rotate(-4deg)}}
+#gImg{display:block;margin:0 auto;width:min(300px,62vw);max-height:52vh;object-fit:cover;border-radius:22px;border:6px solid var(--gold2);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,bob 2.2s ease-in-out .9s infinite}
+@keyframes pop{from{transform:scale(0) rotate(-25deg)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
+.gs{margin-top:16px;font-size:clamp(18px,4vw,24px);font-weight:700;color:#fff4dc}
+.wave{position:absolute;bottom:0;left:0;width:200%;height:90px;fill:rgba(255,215,126,.35);animation:sw 2.5s linear infinite}
+@keyframes sw{to{transform:translateX(-50%)}}
 .st{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 #msg{font-weight:700;font-size:18px}
 #hint{color:var(--mute);font-size:14px}
@@ -103,9 +121,9 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
  </header>
 
  <section class="hud">
-  <div class="pl" id="p0"><span class="chip w"></span><span class="pn" id="n0">לבן</span><span class="sc" id="s0">0</span><span class="pp" id="pp0">פיפס 167</span></div>
+  <div class="pl" id="p0"><span class="chip w"></span><span class="pn" id="n0">לבן</span><span class="sc" id="s0">0</span><span class="pp" id="pp0">פיפס 167</span><div class="acts" id="a0"><button class="btn pri" id="bR0">הטלה</button><button class="btn pri" id="bE0">סיים תור</button></div></div>
   <div class="st"><div id="msg">ברוכים הבאים</div><div id="hint">בחרו מצב משחק כדי להתחיל</div></div>
-  <div class="pl" id="p1"><span class="chip b"></span><span class="pn" id="n1">שחור</span><span class="sc" id="s1">0</span><span class="pp" id="pp1">פיפס 167</span></div>
+  <div class="pl" id="p1"><span class="chip b"></span><span class="pn" id="n1">שחור</span><span class="sc" id="s1">0</span><span class="pp" id="pp1">פיפס 167</span><div class="acts" id="a1"><button class="btn pri" id="bR1">הטלה</button><button class="btn pri" id="bE1">סיים תור</button></div></div>
  </section>
 
  <div class="bw">
@@ -134,15 +152,12 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
  </div>
 
  <div class="ctl">
-  <button class="btn pri" id="bRoll">הטל קוביות</button>
-  <button class="btn" id="bUndo">בטל מהלך</button>
-  <button class="btn pri" id="bEnd">סיים תור</button>
-  <span class="sep"></span>
+  <button class="btn sm" id="bUndo">בטל מהלך</button>
   <button class="btn sm" id="bNew">משחק חדש</button>
   <button class="btn sm" id="bMenu">תפריט</button>
   <button class="btn sm" id="bSnd">צליל: פועל</button>
  </div>
- <div class="keys">קיצורים: רווח – הטלה · Enter – סיום תור · Z – ביטול מהלך · Esc – ביטול בחירה</div>
+ <div class="keys">קיצורים: רווח – הטלה לשחקן שבתור · Enter – סיום תור · Z – ביטול מהלך · Esc – ביטול בחירה</div>
 </main>
 
 <div class="ov" id="menu">
@@ -160,6 +175,7 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
    <li>לוחצים על אבן מוארת ואז על נקודה מהבהבת, או פשוט גוררים אותה. אם יש לה רק יעד אחד היא זזה מיד. אפשר לקפוץ ישר לסכום שתי הקוביות.</li>
    <li>אבן בודדת שנפגעת עולה לבר, וחייבים להכניס אותה לפני כל מהלך אחר.</li>
    <li>כשכל 15 האבנים בבית – מוציאים אותן החוצה. הראשון שמוציא הכל מנצח.</li>
+   <li>סגרתם את כל 6 הנקודות בבית כשליריב יש אבן בבר? זה מצב גל!</li>
    <li>מארס (2 נקודות): היריב לא הוציא אף אבן. מארס טורקי (3): ונשארה לו אבן בבר או בבית שלכם.</li>
   </ul></details>
  </div>
@@ -173,6 +189,15 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
   <button class="btn pri" id="bAgain">עוד משחק</button>
   <button class="btn" id="bMenu2">תפריט</button>
  </div>
+</div>
+<div id="gal" hidden>
+ <div class="rays"></div>
+ <div class="gin">
+  <div class="gt" id="gT"></div>
+  <img id="gImg" src="gal.jpg" alt="">
+  <div class="gs" id="gS"></div>
+ </div>
+ <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 Q150 0 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0Z"/></svg>
 </div>
 <canvas id="fx"></canvas>
 
@@ -397,26 +422,31 @@ function snap(){return{s:clone(G.s),dice:G.dice.slice(),show:G.show.map(o=>({...
 function useDie(d){G.dice=rm(G.dice,d);const o=G.show.find(o=>o.v===d&&!o.used);if(o)o.used=true}
 function newGame(){
  tok++;busy=false;sel=null;targets=new Map();memo.clear();
- G={s:initState(),turn:0,dice:[],show:[],phase:'opening',undo:[],stuck:false};
+ G={s:initState(),turn:0,dice:[],show:[],phase:'opening',undo:[],stuck:false,open:[null,null],gal:[false,false]};
  $('over').hidden=true;$('menu').hidden=true;
  render();ui();save();
 }
-async function rollAnim(final){
+async function rollAnim(final,keep=[]){
  sfx('dice');
  const t0=performance.now(),dur=RM?0:650;
- while(performance.now()-t0<dur){G.show=final.map(o=>({v:r6(),p:o.p,used:false}));drawDice(true);await wait(75)}
- G.show=final.map(o=>({...o,used:false}));drawDice();
+ while(performance.now()-t0<dur){G.show=keep.concat(final.map(o=>({v:r6(),p:o.p,used:false})));drawDice(true);await wait(75)}
+ G.show=keep.concat(final.map(o=>({...o,used:false})));drawDice();
 }
-async function openRoll(){
+async function openRoll(p){
  if(!G||G.phase!=='opening'||busy)return;
- busy=true;ui();
- const a=r6(),b=r6();
- await rollAnim([{v:a,p:0},{v:b,p:1}]);
- if(a===b){busy=false;G.tie=true;ui();flash('תיקו!');return}
- G.tie=false;
- const t=tok,w=a>b?0:1;await wait(500);
+ if(!G.open)G.open=[null,null];
+ if(G.open[p]!=null)return;
+ const t=tok;busy=true;G.tie=false;ui();
+ const v=r6();
+ await rollAnim([{v,p}],G.show.filter(o=>o.p!==p&&G.open[o.p]!=null));
  if(t!==tok)return;
- busy=false;
+ G.open[p]=v;busy=false;ui();save();
+ if(G.open[1-p]==null){if(isAI(1-p))setTimeout(()=>{if(t===tok)openRoll(1-p)},500);return}
+ const[a,b]=G.open;
+ if(a===b){G.tie=true;G.open=[null,null];flash('תיקו!');ui();if(isAI(1)){}return}
+ busy=true;const w=a>b?0:1;await wait(700);
+ if(t!==tok)return;
+ busy=false;G.open=[null,null];
  G.turn=w;G.dice=[a,b];G.show=[{v:Math.max(a,b),p:w,used:false},{v:Math.min(a,b),p:w,used:false}];G.phase='move';G.undo=[];G.stuck=false;
  flash(name(w)+' מתחיל');
  startMoves();
@@ -444,7 +474,7 @@ function startMoves(){
 }
 async function play(path){
  busy=true;sel=null;targets=new Map();ui();
- for(const m of path){G.undo.push(snap());await animMove(m);useDie(m.d);drawDice()}
+ for(const m of path){G.undo.push(snap());await animMove(m);useDie(m.d);drawDice();await checkGal()}
  busy=false;after();
 }
 function after(){
@@ -471,9 +501,25 @@ async function aiPlay(){
  const opts=seqs(G.s,1,G.dice);
  let best=opts[0],bv=-1e9;
  for(const o of opts){let v=evalS(o.s,1);if(S.level==='easy')v+=Math.random()*45;if(v>bv){bv=v;best=o}}
- for(const m of best.path){if(t!==tok)return;G.undo.push(snap());await animMove(m);useDie(m.d);drawDice();await wait(280)}
+ for(const m of best.path){if(t!==tok)return;G.undo.push(snap());await animMove(m);useDie(m.d);drawDice();await checkGal();await wait(280)}
  if(t!==tok)return;
  busy=false;G.undo=[];after();
+}
+function closed(s,p){for(let k=0;k<6;k++)if(own(s,p,p?23-k:k)<2)return false;return true}
+async function checkGal(){
+ if(!G.gal)G.gal=[false,false];
+ for(const p of[0,1]){const now=closed(G.s,p)&&G.s.bar[1-p]>0;if(now&&!G.gal[p]){G.gal[p]=true;await showGal(p)}G.gal[p]=now}
+}
+function showGal(p){
+ return new Promise(res=>{
+  const g=$('gal');
+  $('gT').innerHTML=[...'מצב גל!'].map((c,i)=>`<span style="animation-delay:${i*.09}s">${c===' '?'&nbsp;':c}</span>`).join('');
+  $('gS').textContent='הבית של '+name(p)+' סגור – אין כניסה!';
+  const im=$('gImg');im.style.animation='none';void im.offsetWidth;im.style.animation='';
+  g.hidden=false;sfx('gal');if(!isAI(p))confetti();
+  let done=false;const close=()=>{if(done)return;done=true;g.hidden=true;g.onclick=null;res()};
+  g.onclick=close;setTimeout(close,4200);
+ });
 }
 function gameOver(p){
  const q=1-p;let mult=1;
@@ -494,24 +540,24 @@ function ui(){
   $('n'+p).textContent=name(p);$('s'+p).textContent=score[p];
   $('pp'+p).textContent='פיפס '+(G?pip(G.s,p):167)+(G&&G.s.off[p]?` · בחוץ ${G.s.off[p]}`:'');
   $('p'+p).classList.toggle('on',!!G&&G.phase!=='opening'&&G.phase!=='over'&&G.turn===p);
+  $('a'+p).hidden=isAI(p);
+  const cr=!!G&&!busy&&!isAI(p)&&(G.phase==='opening'&&(!G.open||G.open[p]==null)||G.phase==='roll'&&G.turn===p);
+  const ce=!!G&&!busy&&!isAI(p)&&G.phase==='done'&&G.turn===p&&!G.stuck;
+  $('bR'+p).disabled=!cr;$('bR'+p).classList.toggle('glow',cr);
+  $('bE'+p).disabled=!ce;$('bE'+p).classList.toggle('glow',ce);
  }
  let msg='ברוכים הבאים',hint='בחרו מצב משחק כדי להתחיל';
  const human=G&&!isAI(G.turn);
  if(G){
   const n=name(G.turn);const tn=S.mode==='ai'&&!G.turn?'התור שלך':'התור של '+n;
-  if(G.phase==='opening'){msg=G.tie?'תיקו – מטילים שוב':'הטלת פתיחה';hint='כל צד מטיל קובייה אחת – הגבוה מתחיל'}
-  else if(G.phase==='roll'){msg=tn;hint=human?'הטילו את הקוביות':'המחשב מטיל...'}
+  if(G.phase==='opening'){msg=G.tie?'תיקו – מטילים שוב':'הטלת פתיחה';hint='כל שחקן לוחץ על כפתור ההטלה שלו – הגבוה מתחיל'}
+  else if(G.phase==='roll'){msg=tn;hint=human?'לחצו על כפתור ההטלה שלכם':'המחשב מטיל...'}
   else if(G.phase==='move'){msg=tn;hint=!human?'המחשב חושב...':sel!==null?'לחצו על אחת הנקודות המהבהבות':G.s.bar[G.turn]?'חייבים להכניס קודם את האבן מהבר':'לחצו על אבן מוארת, או גררו אותה'}
   else if(G.phase==='done'){msg=tn;hint=G.stuck?'אין מהלכים חוקיים – התור עובר':human?'סיימתם? לחצו על סיים תור':'...'}
   else if(G.phase==='over'){msg='המשחק נגמר';hint='לחצו על משחק חדש לסיבוב נוסף'}
  }
  $('msg').textContent=msg;$('hint').textContent=hint;
- const canRoll=G&&!busy&&(G.phase==='opening'&&!(S.mode==='ai'&&false)||G.phase==='roll'&&human);
- $('bRoll').disabled=!canRoll;$('bRoll').classList.toggle('glow',!!canRoll);
- $('bRoll').textContent=G&&G.phase==='opening'?'הטלת פתיחה':'הטל קוביות';
  $('bUndo').disabled=!(G&&human&&!busy&&G.undo.length&&['move','done'].includes(G.phase));
- const canEnd=G&&human&&!busy&&G.phase==='done'&&!G.stuck;
- $('bEnd').disabled=!canEnd;$('bEnd').classList.toggle('glow',!!canEnd);
  $('bSnd').textContent='צליל: '+(muted?'כבוי':'פועל');
  drawNums();drawDice();drawHL();
 }
@@ -519,7 +565,8 @@ let fT;
 function flash(t){const s=$('flash').firstElementChild;s.textContent=t;s.classList.remove('go');void s.offsetWidth;s.classList.add('go');clearTimeout(fT);fT=setTimeout(()=>s.classList.remove('go'),1400)}
 function onLoc(loc){
  if(!G)return;
- if(G.phase==='roll'||G.phase==='opening'){if(G.phase==='opening')openRoll();else if(!isAI(G.turn))roll();return}
+ if(G.phase==='opening')return;
+ if(G.phase==='roll'){if(!isAI(G.turn))roll();return}
  if(busy||G.phase!=='move'||isAI(G.turn))return;
  if(sel!==null&&targets.has(loc)){play(targets.get(loc));return}
  if(sel===loc){sel=null;targets=new Map();ui();return}
@@ -551,14 +598,14 @@ $('board').addEventListener('pointerup',e=>{
 });
 $('board').addEventListener('pointercancel',()=>{endDrag();ui()});
 function autoSel(){if(!canAct()||sel!==null)return;const src=uniq(legal(G.s,G.turn,G.dice).map(m=>m.from));if(src.length===1){sel=src[0];targets=paths(G.s,G.turn,G.dice,sel)}}
-$('bRoll').onclick=()=>G&&(G.phase==='opening'?openRoll():roll());
-$('bUndo').onclick=undo;$('bEnd').onclick=endTurn;
+for(const p of[0,1]){$('bR'+p).onclick=()=>G&&(G.phase==='opening'?openRoll(p):G.turn===p&&roll());$('bE'+p).onclick=()=>G&&G.turn===p&&endTurn()}
+$('bUndo').onclick=undo;
 $('bNew').onclick=newGame;$('bAgain').onclick=newGame;
 $('bMenu').onclick=$('bMenu2').onclick=openMenu;
 $('bSnd').onclick=()=>{muted=!muted;ui();try{localStorage.setItem(LS+'.m',muted?'1':'')}catch(e){}};
 document.addEventListener('keydown',e=>{
  if(!$('menu').hidden||!$('over').hidden||e.target.tagName==='INPUT')return;
- if(e.code==='Space'){e.preventDefault();$('bRoll').click()}
+ if(e.code==='Space'){e.preventDefault();if(G&&G.phase==='opening'){const p=G.open&&G.open[0]!=null?1:0;$('bR'+p).click()}else if(G)$('bR'+G.turn).click()}
  else if(e.key==='Enter'){e.preventDefault();endTurn()}
  else if(e.key==='z'||e.key==='Z'||e.key==='ז'){undo()}
  else if(e.key==='Escape'){sel=null;targets=new Map();ui()}
@@ -603,6 +650,7 @@ function sfx(k){
   else if(k==='hit'){click(t,2000,1);tone(t,95,.18,.4,'triangle')}
   else if(k==='tick')click(t,3200,.35);
   else if(k==='win')[523,659,784,1047,1319].forEach((f,i)=>tone(t+i*.11,f,.45,.16,'triangle'));
+  else if(k==='gal'){[392,523,659,784,1047,784,1047].forEach((f,i)=>tone(t+i*.1,f,.4,.17,'triangle'));for(let i=0;i<6;i++)click(t+.7+i*.05,600+i*300,.4)}
   else if(k==='lose')[392,330,262].forEach((f,i)=>tone(t+i*.18,f,.5,.15,'triangle'));
  }catch(e){}
 }
