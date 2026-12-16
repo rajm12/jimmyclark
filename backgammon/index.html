@@ -31,16 +31,20 @@ h1{flex:none;font:400 clamp(30px,4vw,46px)/1.05 "Secular One",Rubik,sans-serif;m
 .acts .btn{min-height:48px;padding:0 6px;font-size:16px;white-space:nowrap}
 .acts .btn:not(.pri){font-size:15px}
 .acts[hidden]{display:none}
-#gal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,rgba(23,82,90,.92),rgba(10,30,34,.97));cursor:pointer;animation:gin .35s ease-out}
+#gal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,rgba(23,82,90,.92),rgba(10,30,34,.97));animation:gin .35s ease-out}
 #gal[hidden]{display:none}
 @keyframes gin{from{opacity:0}}
 .rays{position:absolute;width:220vmax;height:220vmax;background:repeating-conic-gradient(rgba(255,215,126,.16) 0 9deg,transparent 9deg 18deg);animation:spin 14s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
-.gin{position:relative;text-align:center;padding:16px}
+.gin{position:relative;isolation:isolate;text-align:center;padding:16px}
 .gt{font:400 clamp(56px,14vw,130px)/1 "Secular One",sans-serif;color:var(--gold2);text-shadow:0 5px 0 #5a1a12,0 0 40px rgba(0,0,0,.6);margin-bottom:14px;direction:rtl}
 .gt span{display:inline-block;animation:wv 1s ease-in-out infinite}
 @keyframes wv{50%{transform:translateY(-22px) rotate(-4deg)}}
-#gImg{display:block;margin:0 auto;width:min(300px,62vw);max-height:52vh;object-fit:cover;border-radius:22px;border:6px solid var(--gold2);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,bob 2.2s ease-in-out .9s infinite}
+#gImg{display:block;margin:0 auto;width:min(300px,62vw);max-height:50vh;object-fit:cover;border-radius:22px;border:6px solid var(--gold2);box-shadow:0 0 30px 8px rgba(255,215,126,.6);animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,bob 2.2s ease-in-out .9s infinite,glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 24px 6px rgba(255,215,126,.55),0 0 0 0 rgba(255,255,255,.0);filter:brightness(1) saturate(1)}to{box-shadow:0 0 70px 26px rgba(255,215,126,.95),0 0 140px 60px rgba(255,190,80,.45);filter:brightness(1.18) saturate(1.2)}}
+.gin::before{content:"";position:absolute;inset:18% 10%;background:radial-gradient(circle,rgba(255,230,150,.55),transparent 65%);animation:halo 1.2s ease-in-out infinite alternate;z-index:-1}
+@keyframes halo{to{transform:scale(1.25);opacity:.6}}
+.gc{margin-top:8px;color:var(--mute);font-size:16px}
 @keyframes pop{from{transform:scale(0) rotate(-25deg)}}
 @keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
 .gs{margin-top:16px;font-size:clamp(18px,4vw,24px);font-weight:700;color:#fff4dc}
@@ -101,7 +105,7 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
 .big{font:400 clamp(40px,9vw,60px)/1.05 "Secular One",sans-serif;color:var(--gold2);margin:6px 0}
 .kind{display:inline-block;background:var(--gold);color:#3a1407;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:10px}
 .tally{font-size:18px;margin-bottom:12px}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
 @media(max-height:520px){.pl{padding:10px 8px}.chip{width:34px;height:34px}.sc{font-size:36px}.acts .btn{min-height:44px}.acts{margin-top:4px;gap:6px}.game{grid-template-columns:minmax(118px,170px) minmax(0,1fr) minmax(118px,170px);gap:10px}.bw{max-width:calc((100svh - 96px)*1.316)}header{margin-bottom:4px}main{padding-top:6px;padding-bottom:6px}.st{padding:2px 10px}#msg{font-size:16px}#hint{font-size:13px}}
 @media(max-width:760px) and (orientation:portrait){
  header{flex-wrap:wrap}.st{order:3;flex-basis:100%}
@@ -190,6 +194,7 @@ details ul{padding-inline-start:18px;margin:6px 0 0}
   <div class="gt" id="gT"></div>
   <img id="gImg" src="gal.jpg" alt="">
   <div class="gs" id="gS"></div>
+  <div class="gc" id="gC"></div>
  </div>
  <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 Q150 0 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0Z"/></svg>
 </div>
@@ -504,15 +509,18 @@ async function checkGal(){
  if(!G.gal)G.gal=[false,false];
  for(const p of[0,1]){const now=closed(G.s,p)&&G.s.bar[1-p]>0;if(now&&!G.gal[p]){G.gal[p]=true;await showGal(p)}G.gal[p]=now}
 }
+const GAL_MS=10000;
 function showGal(p){
  return new Promise(res=>{
   const g=$('gal');
   $('gT').innerHTML=[...'מצב גל!'].map((c,i)=>`<span style="animation-delay:${i*.09}s">${c===' '?'&nbsp;':c}</span>`).join('');
   $('gS').textContent='הבית של '+name(p)+' סגור – אין כניסה!';
   const im=$('gImg');im.style.animation='none';void im.offsetWidth;im.style.animation='';
-  g.hidden=false;sfx('gal');if(!isAI(p))confetti();
-  let done=false;const close=()=>{if(done)return;done=true;g.hidden=true;g.onclick=null;res()};
-  g.onclick=close;setTimeout(close,4200);
+  g.hidden=false;sfx('gal');confetti(GAL_MS,true);
+  const t0=Date.now(),tick=()=>{const left=Math.ceil((GAL_MS-(Date.now()-t0))/1000);
+   if(left<=0){clearInterval(iv);g.hidden=true;res();return}
+   $('gC').textContent='המשחק ממשיך בעוד '+left;if(left<=3&&left!==tick.l)sfx('tick');tick.l=left};
+  const iv=setInterval(tick,200);tick();
  });
 }
 function gameOver(p){
@@ -598,7 +606,7 @@ $('bNew').onclick=newGame;$('bAgain').onclick=newGame;
 $('bMenu').onclick=$('bMenu2').onclick=openMenu;
 $('bSnd').onclick=()=>{muted=!muted;ui();try{localStorage.setItem(LS+'.m',muted?'1':'')}catch(e){}};
 document.addEventListener('keydown',e=>{
- if(!$('menu').hidden||!$('over').hidden||e.target.tagName==='INPUT')return;
+ if(!$('menu').hidden||!$('over').hidden||!$('gal').hidden||e.target.tagName==='INPUT')return;
  if(e.code==='Space'){e.preventDefault();if(G&&G.phase==='opening'){const p=G.open&&G.open[0]!=null?1:0;$('bR'+p).click()}else if(G)$('bR'+G.turn).click()}
  else if(e.key==='Enter'){e.preventDefault();endTurn()}
  else if(e.key==='z'||e.key==='Z'||e.key==='ז'){undo()}
@@ -650,16 +658,25 @@ function sfx(k){
 }
 
 /* ---------- confetti ---------- */
-function confetti(){
+function confetti(dur=4200,rain=false){
  if(RM)return;
  const c=$('fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
- const cols=['#ffd77e','#e8b85a','#fff4dc','#b8402f','#17525a','#ffffff'];
- const ps=Array.from({length:220},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
- const t0=performance.now();
+ const cols=['#ffd77e','#e8b85a','#fff4dc','#b8402f','#2fa3b0','#ffffff','#ff8a5c'];
+ const mk=o=>Object.assign({r:Math.random()*7+5,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],g:.35},o);
+ let ps=[];
+ const burst=(cx,cy,n,spread)=>{for(let i=0;i<n;i++)ps.push(mk({x:cx,y:cy,vx:(Math.random()-.5)*spread,vy:-Math.random()*17-5}))};
+ burst(W/2,H*.4,220,18);
+ const t0=performance.now();let next=1;
  (function f(t){
+  const e=t-t0;
+  if(rain&&e<dur-1200){
+   for(let i=0;i<5;i++)ps.push(mk({x:Math.random()*W,y:-20,vx:(Math.random()-.5)*2,vy:Math.random()*3+2,g:.05}));
+   if(e>next*2200){next++;burst(W*.12,H*.85,90,14);burst(W*.88,H*.85,90,14)}
+  }
   x.clearRect(0,0,W,H);
-  for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
-  if(t-t0<4200)requestAnimationFrame(f);else x.clearRect(0,0,W,H);
+  ps=ps.filter(p=>p.y<H+40);
+  for(const p of ps){p.vy+=p.g;p.vx*=.99;if(p.g<.1)p.x+=Math.sin(e/300+p.a)*.8;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+  if(e<dur)requestAnimationFrame(f);else x.clearRect(0,0,W,H);
  })(t0);
 }
 
