@@ -60,6 +60,8 @@ h1{flex:none;font:400 clamp(30px,4vw,46px)/1.05 "Secular One",Rubik,sans-serif;m
 .bw{position:relative;user-select:none;width:100%;max-width:max(420px,calc((100svh - 110px)*1.316));margin:0 auto}
 #board{display:block;width:100%;height:auto;direction:ltr;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
 #flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#flash em{font-style:normal;display:inline-block;color:#fff;font-size:1.22em;-webkit-text-stroke:.05em #fff;text-shadow:0 4px 0 #5a1a12,0 0 18px #ffd77e,0 0 36px #ffb52e;animation:gpop .6s ease-in-out 2 alternate}
+@keyframes gpop{to{transform:scale(1.15) rotate(-3deg)}}
 #flash span{font:400 clamp(36px,8vw,84px)/1 "Secular One",sans-serif;color:var(--gold2);text-shadow:0 4px 0 #5a1a12,0 0 40px rgba(0,0,0,.8);opacity:0}
 #flash span.go{animation:fl 1.3s ease-out}
 @keyframes fl{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
@@ -499,7 +501,7 @@ async function openRoll(p){
  if(!G||G.phase!=='opening'||busy)return;
  if(!G.open)G.open=[null,null];
  if(G.open[p]!=null)return;
- const t=tok;busy=true;G.tie=false;ui();
+ const t=tok;busy=true;G.tie=false;ui();flashGal();
  const v=r6();
  await rollAnim([{v,p}],G.show.filter(o=>o.p!==p&&G.open[o.p]!=null));
  if(t!==tok)return;
@@ -516,7 +518,7 @@ async function openRoll(p){
 }
 async function roll(){
  if(!G||G.phase!=='roll'||busy)return;
- const t=tok;busy=true;sel=null;ui();
+ const t=tok;busy=true;sel=null;ui();flashGal();
  const a=r6(),b=r6(),p=G.turn;
  await rollAnim(a===b?[{v:a,p},{v:a,p},{v:a,p},{v:a,p}]:[{v:a,p},{v:b,p}]);
  if(t!==tok)return;
@@ -669,6 +671,7 @@ function ui(){
  drawNums();drawDice();drawHL();
 }
 let fT;
+function flashGal(){flash('');const s=$('flash').firstElementChild;s.innerHTML='<em>גל</em>גל אותה!'}
 function flash(t){const s=$('flash').firstElementChild;s.textContent=t;s.classList.remove('go');void s.offsetWidth;s.classList.add('go');clearTimeout(fT);fT=setTimeout(()=>s.classList.remove('go'),1400)}
 function onLoc(loc){
  if(!G)return;
